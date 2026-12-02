@@ -88,6 +88,78 @@ function chunk(text) {
   return out;
 }
 
+
+/* ── Sanitizing the file boundary ───────────────────────────
+   A data file is untrusted input: it may have been emailed to
+   the user, or hand-edited in Excel. Ids reach inline event
+   handlers and logos reach an <img src>, so both are
+   whitelisted here rather than trusted downstream.
+   ──────────────────────────────────────────────────────── */
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const STATUSES = ['Draft', 'Sent', 'Paid', 'Overdue'];
+const DATA_IMAGE_RE = /^data:image\/(png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i;
+
+function safeId(v) { const s = str(v).trim(); return ID_RE.test(s) ? s : generateUID(); }
+function safeStatus(v) {
+  const s = str(v).trim().toLowerCase();
+  return STATUSES.find(x => x.toLowerCase() === s) || 'Draft';
+}
+/** Only base64 raster data URLs; anything else (svg, javascript:, a
+ *  quote-breaking string) becomes no logo at all. */
+function safeImage(v) {
+  const s = str(v).trim();
+  return DATA_IMAGE_RE.test(s) ? s : '';
+}
+
+/** Normalizes a bundle from ANY source: workbook, .json backup, or
+ *  the Import Backup button. Safe to run more than once. */
+function sanitizeBundle(bundle) {
+  const b = bundle || {};
+  const settings = { ...(b.settings || {}) };
+  settings.bizLogo = safeImage(settings.bizLogo);
+  Object.keys(settings).forEach(k => {
+    if (k !== 'bizLogo') settings[k] = coerceSetting(k, settings[k]);
+  });
+
+  const invoices = (Array.isArray(b.invoices) ? b.invoices : []).map(inv => {
+    const r = { ...inv };
+    r.id = safeId(r.id);
+    r.status = safeStatus(r.status);
+    r.logo = safeImage(r.logo);
+    r.invNum = str(r.invNum);
+    r.invDate = dateStr(r.invDate);
+    r.dueDate = dateStr(r.dueDate);
+    r.discountType = str(r.discountType) === 'fixed' ? 'fixed' : 'percent';
+    ['clientName', 'clientCompany', 'clientAddress', 'clientEmail', 'clientPhone',
+      'notes', 'terms', 'savedAt'].forEach(k => { r[k] = str(r[k]); });
+    NUMERIC_INVOICE_FIELDS.forEach(k => { r[k] = num(r[k]); });
+    r.items = (Array.isArray(r.items) ? r.items : []).map(it => ({
+      desc: str(it && it.desc),
+      qty: num(it && it.qty),
+      price: num(it && it.price),
+      materialCost: num(it && it.materialCost),
+      total: num(it && it.total),
+    }));
+    return r;
+  });
+
+  const customers = (Array.isArray(b.customers) ? b.customers : [])
+    .filter(c => c && str(c.name).trim())
+    .map(c => {
+      const r = {};
+      CUSTOMER_COLS.forEach(([k]) => { r[k] = str(c[k]).trim(); });
+      r.id = safeId(c.id);
+      return r;
+    });
+
+  return {
+    settings,
+    invoices,
+    customers,
+    nextInvoiceNumber: str(b.nextInvoiceNumber).slice(0, 32),
+  };
+}
+
 /* ── workbook  ->  data bundle ─────────────────────────── */
 function parseWorkbook(wb) {
   const bundle = { settings: {}, invoices: [], customers: [], nextInvoiceNumber: '' };
@@ -186,12 +258,11 @@ function parseWorkbook(wb) {
         c[key] = str(i === undefined ? '' : r[i]).trim();
       });
       if (!c.name) return;
-      if (!/^[A-Za-z0-9_-]+$/.test(c.id)) c.id = generateUID();
       bundle.customers.push(c);
     });
   }
 
-  return bundle;
+  return sanitizeBundle(bundle);
 }
 
 function keyValueRows(wb, name) {
@@ -549,5 +620,5 @@ function normalizeBundle(data) {
     if (Array.isArray(data.customers)) out.customers = data.customers;
     out.nextInvoiceNumber = str(data.nextInvoiceNumber || data.invNum || '');
   }
-  return out;
+  return sanitizeBundle(out);
 }

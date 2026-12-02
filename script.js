@@ -584,26 +584,18 @@ function importAllData(event){
   const reader=new FileReader();
   reader.onload=e=>{
     try{
-      const data=JSON.parse(e.target.result);
-      if(data.settings){
-        settings={...DEFAULTS,...data.settings};
-        persistSettings();
-        applyTheme();
-        populateSettingsForm();
-        populateInvoiceHeader();
-      }
-      if(data.invoices&&Array.isArray(data.invoices)){
-        invoices=data.invoices;
-        persistInvoices();
-        updateHistoryBadge();
-        renderHistoryView();
-      }
-      if(Array.isArray(data.customers)){
-        customers=data.customers.filter(c=>c&&c.name).map(c=>({...c,id:/^[A-Za-z0-9_-]+$/.test(String(c.id||''))?c.id:generateUID()}));
-        persistCustomers();
-      } else if(Array.isArray(data.invoices)){
-        addCustomersFromInvoices();
-      }
+      // Same sanitizing boundary the data-file loader uses: a backup
+      // file is untrusted input.
+      const data=sanitizeBundle(JSON.parse(e.target.result));
+      settings={...DEFAULTS,...data.settings};
+      invoices=data.invoices;
+      customers=data.customers;
+      if(!customers.length&&invoices.length) addCustomersFromInvoices();
+      persistSettings();
+      applyTheme();
+      populateSettingsForm();
+      populateInvoiceHeader();
+      renderHistoryView();
       updateHistoryBadge();
       renderCustomersView();
       updateSaveCustomerBtn();
@@ -670,18 +662,18 @@ function renderHistoryView(){
       <td>${inv.totalMaterials?'$'+fmt(inv.totalMaterials):''}</td>
       <td>${inv.grossProfit!=null&&inv.totalMaterials?'$'+fmt(inv.grossProfit):''}</td>
       <td>
-        <button class="badge badge-${(inv.status||'draft').toLowerCase()} badge-btn" onclick="cycleStatus('${inv.id}')" title="Click to cycle status">${inv.status||'Draft'}</button>
+        <button class="badge badge-${safeStatus(inv.status).toLowerCase()} badge-btn" onclick="cycleStatus('${safeId(inv.id)}')" title="Click to cycle status">${esc(safeStatus(inv.status))}</button>
       </td>
       <td class="hist-actions">
-        <button class="btn btn-secondary btn-sm" onclick="loadInvoice('${inv.id}')" title="Load into form">
+        <button class="btn btn-secondary btn-sm" onclick="loadInvoice('${safeId(inv.id)}')" title="Load into form">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           Load
         </button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDFFromHistory('${inv.id}')" title="Download PDF">
+        <button class="btn btn-outline btn-sm" onclick="downloadPDFFromHistory('${safeId(inv.id)}')" title="Download PDF">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           PDF
         </button>
-        <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${inv.id}')" title="Delete">
+        <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${safeId(inv.id)}')" title="Delete">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
         </button>
       </td>
@@ -800,7 +792,7 @@ function renderAccountingView(){
           <td>${formatDisplay(inv.invDate)}</td>
           <td>${esc(inv.clientName)||''}</td>
           <td>$${fmt(inv.total)}</td>
-          <td><span class="badge badge-${(inv.status||'draft').toLowerCase()}">${inv.status||'Draft'}</span></td>
+          <td><span class="badge badge-${safeStatus(inv.status).toLowerCase()}">${esc(safeStatus(inv.status))}</span></td>
         </tr>`).join('')}
       </tbody></table>`;
     }
@@ -819,15 +811,16 @@ function closePreviewOnBg(e){ if(e.target===document.getElementById('previewModa
 
 function buildPreviewHTML(d){
   const accent=settings.accentColor||'#d4567a';
-  const logoTag=d.logo?`<img class="preview-logo" src="${d.logo}" alt="Logo" />`:`<div style="width:80px;height:80px;background:#f3f4f6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9ca3af;text-align:center;">No Logo</div>`;
+  const logo=safeImage(d.logo);
+  const logoTag=logo?`<img class="preview-logo" src="${esc(logo)}" alt="Logo" />`:`<div style="width:80px;height:80px;background:#f3f4f6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#9ca3af;text-align:center;">No Logo</div>`;
   const itemsRows=d.items.map(it=>`<tr><td>${esc(it.desc)||'<em style="color:#9ca3af"></em>'}</td><td style="text-align:right">${it.qty}</td><td style="text-align:right">$${fmt(it.price)}</td><td style="text-align:right;font-weight:600">$${fmt(it.total)}</td></tr>`).join('')||`<tr><td colspan="4" style="text-align:center;color:#9ca3af;padding:16px">No items</td></tr>`;
   let totalsRows=`<tr><td class="tot-label">Subtotal</td><td>$${fmt(d.subtotal)}</td></tr>`;
   if(d.discountAmt>0) totalsRows+=`<tr><td class="tot-label">Discount</td><td style="color:#ef4444">$${fmt(d.discountAmt)}</td></tr>`;
   if(d.taxAmt>0) totalsRows+=`<tr><td class="tot-label">Tax (${d.taxPct}%)</td><td>$${fmt(d.taxAmt)}</td></tr>`;
   if(d.shipping>0) totalsRows+=`<tr><td class="tot-label">Shipping</td><td>$${fmt(d.shipping)}</td></tr>`;
   totalsRows+=`<tr class="tot-divider"></tr><tr class="tot-grand"><td>TOTAL</td><td>$${fmt(d.total)}</td></tr>`;
-  const clientBlock=[d.clientName,d.clientCompany,d.clientAddress,d.clientEmail,d.clientPhone].filter(Boolean).join('<br>');
-  const bizBlock=[settings.bizAddress,settings.bizCityStateZip,settings.bizPhone,settings.bizEmail,settings.bizWebsite].filter(Boolean).join('<br>');
+  const clientBlock=[d.clientName,d.clientCompany,d.clientAddress,d.clientEmail,d.clientPhone].filter(Boolean).map(esc).join('<br>');
+  const bizBlock=[settings.bizAddress,settings.bizCityStateZip,settings.bizPhone,settings.bizEmail,settings.bizWebsite].filter(Boolean).map(esc).join('<br>');
   return `<div class="invoice-paper"><div class="preview-header">${logoTag}<div><div class="preview-biz-name">${esc(settings.bizName||'Your Business')}</div><div class="preview-biz-detail">${bizBlock}</div></div><div class="preview-inv-block"><div class="preview-inv-title">INVOICE</div><div class="preview-inv-meta"><div><strong>Invoice #</strong>&nbsp;${esc(d.invNum)}</div><div><strong>Date</strong>&nbsp;${formatDisplay(d.invDate)}</div><div><strong>Due</strong>&nbsp;${formatDisplay(d.dueDate)}</div></div></div></div><div class="preview-bill-section"><div><div class="preview-bill-label">Bill To</div>${d.clientName?`<div class="preview-bill-name">${esc(d.clientName)}</div><div class="preview-bill-detail">${clientBlock}</div>`:'<div style="color:#9ca3af;font-style:italic">No client info provided</div>'}</div><div></div></div><table class="preview-items"><thead><tr><th style="width:50%">Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead><tbody>${itemsRows}</tbody></table><div class="preview-totals"><table>${totalsRows}</table></div><div class="preview-footer"><div><div class="preview-footer-label">Notes</div><div class="preview-footer-text">${esc(d.notes)||''}</div></div><div><div class="preview-footer-label">Payment Terms</div><div class="preview-footer-text">${esc(d.terms)||''}</div></div></div></div>`;
 }
 
@@ -1244,7 +1237,7 @@ function renderClientDropdown(showAll){
   list.innerHTML=`<li class="combo-header" role="presentation">Saved customers</li>`+comboMatches.map((c,i)=>{
     const sub=[c.company,c.email||c.phone].filter(Boolean).join(' · ');
     return `<li role="option" id="comboOpt${i}" class="combo-option" aria-selected="false"
-      onmousedown="event.preventDefault();pickCustomer('${c.id}')" onmousemove="setComboIndex(${i},false)">
+      onmousedown="event.preventDefault();pickCustomer('${safeId(c.id)}')" onmousemove="setComboIndex(${i},false)">
       <span class="combo-name">${highlightMatch(c.name,q)}</span>${sub?`<span class="combo-sub">${esc(sub)}</span>`:''}</li>`;
   }).join('');
   list.classList.add('open');
@@ -1341,15 +1334,15 @@ function renderCustomersView(){
       <td>${c.address?esc(c.address):'<span class="cust-muted">–</span>'}</td>
       <td>${count}</td>
       <td class="hist-actions">
-        <button class="btn btn-secondary btn-sm" onclick="openCustomerModal('${c.id}')" title="Edit customer">
+        <button class="btn btn-secondary btn-sm" onclick="openCustomerModal('${safeId(c.id)}')" title="Edit customer">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           Edit
         </button>
-        <button class="btn btn-outline btn-sm" onclick="useCustomerOnInvoice('${c.id}')" title="Fill Bill To on the invoice form">
+        <button class="btn btn-outline btn-sm" onclick="useCustomerOnInvoice('${safeId(c.id)}')" title="Fill Bill To on the invoice form">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           Use on Invoice
         </button>
-        <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')" title="Delete customer">
+        <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${safeId(c.id)}')" title="Delete customer">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
         </button>
       </td>
