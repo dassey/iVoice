@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iVoice — Local Invoice Manager</title>
+  <meta name="description" content="Invoice manager that keeps every record in one spreadsheet file on your own computer. Create invoices, track materials, manage accounting." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ─── Sidebar Navigation ─────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="#d4567a"/>
+          <path d="M8 10h16M8 16h10M8 22h12" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="24" cy="22" r="4" fill="white"/>
+          <path d="M22.5 22h3M24 20.5v3" stroke="#d4567a" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="brand-name" id="brandName">iVoice</div>
+          <div class="brand-tagline">Local Invoice Manager</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" id="navInvoice" onclick="showView('invoice')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        New Invoice
+      </button>
+
+      <button class="nav-btn" id="navHistory" onclick="showView('history')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Invoice History
+        <span class="nav-badge" id="historyBadge">0</span>
+      </button>
+
+      <button class="nav-btn" id="navCustomers" onclick="showView('customers')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Customers
+        <span class="nav-badge" id="customersBadge">0</span>
+      </button>
+
+      <button class="nav-btn" id="navAccounting" onclick="showView('accounting')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/>
+          <line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+          <line x1="2" y1="20" x2="22" y2="20"/>
+        </svg>
+        Accounting
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <button class="nav-btn" id="navSettings" onclick="showView('settings')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      Your data stays on this computer
+    </div>
+  </aside>
+
+
+  <!-- ─── Data File Bar ──────────────────────────────────── -->
+  <div class="file-bar" id="fileBar">
+    <div class="file-info">
+      <svg class="file-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <path d="M8 13h3M8 17h5"/>
+      </svg>
+      <div class="file-meta">
+        <span class="file-name muted" id="fileName">No data file</span>
+        <span class="file-state warn" id="fileState">Open a data file, or start a new one</span>
+      </div>
+    </div>
+    <div class="file-actions">
+      <button class="btn btn-secondary btn-sm" id="fileReopenBtn" hidden onclick="reopenDataFile()">Reopen</button>
+      <button class="btn btn-secondary btn-sm" onclick="openDataFile()" title="Open data file (Ctrl+O)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Open
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="newDataFile()" title="Start a new data file">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New
+      </button>
+      <button class="btn btn-primary btn-sm" id="fileSaveBtn" onclick="saveDataFile()" title="Save data file (Ctrl+S)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save
+      </button>
+      <button class="btn btn-secondary btn-sm file-saveas" onclick="saveDataFileAs()" title="Save as a different file">Save As…</button>
+    </div>
+    <input type="file" id="dataFileInput" accept=".xlsx,.json" hidden onchange="openDataFileFromInput(event)" />
+  </div>
+
+  <!-- ─── Main Content ───────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ══════════════════════════════════════════════════
+         INVOICE GENERATOR VIEW
+    ═══════════════════════════════════════════════════ -->
+    <section id="view-invoice" class="view active">
+      <div class="page-header">
+        <div>
+          <h1>New Invoice</h1>
+          <p>Fill in the details, preview, then save or download your PDF.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="clearForm()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+            Clear
+          </button>
+          <button class="btn btn-secondary" onclick="openPreview()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Preview
+          </button>
+          <button class="btn btn-outline" onclick="saveInvoice()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Invoice
+          </button>
+          <button class="btn btn-primary" onclick="downloadPDF()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="invoice-layout">
+        <div class="invoice-main">
+
+          <!-- Business / Invoice Header Card -->
+          <div class="card invoice-header-card">
+            <div class="card-body">
+              <div class="biz-logo-wrap">
+                <img id="bizLogoPreview" src="" alt="Logo" style="display:none" />
+                <div id="bizLogoPlaceholder" class="biz-logo-placeholder">Upload logo<br>in Settings</div>
+              </div>
+              <div class="biz-info">
+                <div class="biz-name" id="dispBizName">Your Business</div>
+                <div class="biz-detail" id="dispBizAddress"></div>
+                <div class="biz-detail" id="dispBizPhone"></div>
+                <div class="biz-detail" id="dispBizEmail"></div>
+                <div class="biz-detail" id="dispBizWebsite"></div>
+              </div>
+              <div class="invoice-meta">
+                <div class="inv-status-wrap">
+                  <span class="invoice-title-badge">INVOICE</span>
+                  <select id="invoiceStatus" class="status-select status-draft">
+                    <option value="Draft">Draft</option>
+                    <option value="Sent">Sent</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Overdue">Overdue</option>
+                  </select>
+                </div>
+                <div class="meta-row">
+                  <label>Invoice #</label>
+                  <input type="text" id="invoiceNumber" value="INV-001" />
+                </div>
+                <div class="meta-row">
+                  <label>Date</label>
+                  <input type="date" id="invoiceDate" />
+                </div>
+                <div class="meta-row">
+                  <label>Due Date</label>
+                  <input type="date" id="dueDate" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bill To Card -->
+          <div class="card">
+            <div class="card-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <h2>Bill To</h2>
+              <button type="button" class="btn btn-secondary btn-sm card-header-action" id="saveCustomerBtn" onclick="saveCustomerFromForm()" title="Save these details to your customer list">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                <span id="saveCustomerBtnText">Save Customer</span>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="bill-to-grid">
+                <div class="field-group">
+                  <label for="clientName">Client Name *</label>
+                  <div class="combo" id="clientCombo">
+                    <input type="text" id="clientName" placeholder="Pick a saved customer or type a new name" autocomplete="off"
+                           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="clientDropdown" />
+                    <button type="button" class="combo-toggle" tabindex="-1" aria-label="Show saved customers" onmousedown="event.preventDefault();toggleClientDropdown()">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <ul class="combo-list" id="clientDropdown" role="listbox"></ul>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label>Company (optional)</label>
+                  <input type="text" id="clientCompany" placeholder="Smith Co." />
+                </div>
+                <div class="field-group full">
+                  <label>Address</label>
+                  <input type="text" id="clientAddress" placeholder="123 Main St, City, State ZIP" />
+                </div>
+                <div class="field-group">
+                  <label>Email</label>
+                  <input type="email" id="clientEmail" placeholder="jane@example.com" />
+                </div>
+                <div class="field-group">
+                  <label>Phone</label>
+                  <input type="tel" id="clientPhone" placeholder="(555) 000-0000" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Items Card -->
+          <div class="card">
+            <div class="card-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <h2>Line Items</h2>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div class="table-wrap">
+                <table class="items-table" id="itemsTable">
+                  <thead>
+                    <tr>
+                      <th class="col-desc">Description</th>
+                      <th class="col-qty">Qty</th>
+                      <th class="col-price">Unit Price</th>
+                      <th class="col-matcost" id="thMatCost" style="display:none">Mat. Cost</th>
+                      <th class="col-total">Total</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="itemsBody">
+                    <!-- rows injected by JS -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="add-item-row">
+                <button class="btn btn-secondary btn-sm" onclick="addItemRow()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Add Item
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes & Terms Card -->
+          <div class="card">
+            <div class="card-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <h2>Notes &amp; Terms</h2>
+            </div>
+            <div class="card-body">
+              <div class="notes-grid">
+                <div class="field-group">
+                  <label>Notes</label>
+                  <textarea id="invoiceNotes" rows="4" placeholder="Thank you for your business!"></textarea>
+                </div>
+                <div class="field-group" id="paymentTermsWrap">
+                  <label>Payment Terms</label>
+                  <textarea id="paymentTerms" rows="4" placeholder="Net 30 — Payment due within 30 days."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /invoice-main -->
+
+        <!-- ── Totals Sidebar ─────────────────────────────── -->
+        <aside class="invoice-sidebar">
+
+          <div class="card">
+            <div class="card-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <h2>Totals</h2>
+            </div>
+            <div class="card-body">
+              <table class="totals-table">
+                <tr class="row-subtotal">
+                  <td>Subtotal</td>
+                  <td id="subtotalDisplay">$0.00</td>
+                </tr>
+                <tr id="discountRow">
+                  <td>
+                    Discount
+                    <button class="type-toggle" id="discountTypeBtn" onclick="toggleDiscountType()" title="Toggle $ / %">%</button>
+                  </td>
+                  <td>
+                    <div class="discount-ctrl">
+                      <input type="number" id="discountValue" value="0" min="0" step="0.01" oninput="recalculate()" />
+                    </div>
+                  </td>
+                </tr>
+                <tr id="taxRow">
+                  <td>Tax</td>
+                  <td>
+                    <div class="tax-ctrl">
+                      <input type="number" id="taxRate" value="0" min="0" max="100" step="0.1" oninput="recalculate()" />
+                      <span>%</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr id="shippingRow">
+                  <td>Delivery/Shipping</td>
+                  <td>
+                    <div class="shipping-ctrl">
+                      <input type="number" id="shippingValue" value="0" min="0" step="0.01" oninput="recalculate()" />
+                    </div>
+                  </td>
+                </tr>
+                <tr class="row-total">
+                  <td>TOTAL</td>
+                  <td id="totalDisplay">$0.00</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Material Cost / Profit card -->
+          <div class="card" id="profitCard" style="display:none">
+            <div class="card-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <h2>Profit Summary</h2>
+            </div>
+            <div class="card-body">
+              <table class="totals-table">
+                <tr>
+                  <td style="color:var(--text-secondary)">Revenue</td>
+                  <td id="profitRevenue" style="font-weight:600">$0.00</td>
+                </tr>
+                <tr>
+                  <td style="color:var(--text-secondary)">Material Cost</td>
+                  <td id="profitMaterials" style="font-weight:600;color:#ef4444">$0.00</td>
+                </tr>
+                <tr>
+                  <td style="color:var(--text-secondary);border-top:1px solid var(--border);padding-top:8px">Gross Profit</td>
+                  <td id="profitGross" style="font-weight:800;font-size:16px;color:var(--accent);border-top:1px solid var(--border);padding-top:8px">$0.00</td>
+                </tr>
+                <tr>
+                  <td style="color:var(--text-secondary)">Margin</td>
+                  <td id="profitMargin" style="font-weight:600">0%</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Quick Summary card -->
+          <div class="card">
+            <div class="card-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <h2>Summary</h2>
+            </div>
+            <div class="card-body" id="summaryCard">
+              <div style="font-size:12px; color:var(--text-secondary); line-height:1.8">
+                <div>Items: <strong id="sumItems">0</strong></div>
+                <div>Discount: <strong id="sumDiscount">–</strong></div>
+                <div>Tax: <strong id="sumTax">–</strong></div>
+                <div>Shipping: <strong id="sumShipping">–</strong></div>
+              </div>
+            </div>
+          </div>
+
+        </aside><!-- /invoice-sidebar -->
+      </div><!-- /invoice-layout -->
+    </section><!-- /view-invoice -->
+
+
+    <!-- ══════════════════════════════════════════════════
+         INVOICE HISTORY VIEW
+    ═══════════════════════════════════════════════════ -->
+    <section id="view-history" class="view">
+      <div class="page-header">
+        <div>
+          <h1>Invoice History</h1>
+          <p>View, load, and manage all saved invoices.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="exportCSV()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="history-filter-bar">
+        <div class="filter-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="historySearch" placeholder="Search by client or invoice #…" oninput="renderHistoryView()" />
+        </div>
+        <select id="historyStatusFilter" onchange="renderHistoryView()">
+          <option value="">All Statuses</option>
+          <option value="Draft">Draft</option>
+          <option value="Sent">Sent</option>
+          <option value="Paid">Paid</option>
+          <option value="Overdue">Overdue</option>
+        </select>
+        <input type="date" id="historyDateFrom" onchange="renderHistoryView()" placeholder="From" title="Date from" />
+        <input type="date" id="historyDateTo" onchange="renderHistoryView()" placeholder="To" title="Date to" />
+        <button class="btn btn-secondary btn-sm" onclick="clearHistoryFilters()">Clear Filters</button>
+      </div>
+
+      <div class="history-container" id="historyContainer">
+        <!-- injected by JS -->
+      </div>
+    </section><!-- /view-history -->
+
+
+    <!-- ══════════════════════════════════════════════════
+         ACCOUNTING DASHBOARD VIEW
+    ═══════════════════════════════════════════════════ -->
+    <section id="view-accounting" class="view">
+      <div class="page-header">
+        <div>
+          <h1>Accounting</h1>
+          <p>Revenue, profit, and business performance at a glance.</p>
+        </div>
+        <div class="header-actions">
+          <select id="acctPeriodFilter" class="period-select" onchange="renderAccountingView()">
+            <option value="all">All Time</option>
+            <option value="thisYear">This Year</option>
+            <option value="thisMonth">This Month</option>
+            <option value="last3">Last 3 Months</option>
+            <option value="last6">Last 6 Months</option>
+          </select>
+          <button class="btn btn-secondary" onclick="exportCSV()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="acct-layout">
+        <!-- Stat Cards -->
+        <div class="acct-stats" id="acctStats">
+          <!-- injected by JS -->
+        </div>
+
+        <!-- Charts Row -->
+        <div class="acct-charts-row">
+          <div class="card acct-chart-card">
+            <div class="card-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <h2>Monthly Revenue</h2>
+            </div>
+            <div class="card-body">
+              <div class="bar-chart" id="monthlyChart">
+                <!-- injected by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="card acct-chart-card">
+            <div class="card-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <h2>Top Clients</h2>
+            </div>
+            <div class="card-body">
+              <div id="topClientsList">
+                <!-- injected by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Breakdown -->
+        <div class="card">
+          <div class="card-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <h2>Invoice Status Breakdown</h2>
+          </div>
+          <div class="card-body">
+            <div id="statusBreakdown" class="status-breakdown-grid">
+              <!-- injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Invoices Table -->
+        <div class="card">
+          <div class="card-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <h2>Recent Invoices</h2>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div id="acctRecentTable">
+              <!-- injected by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /acct-layout -->
+    </section><!-- /view-accounting -->
+
+
+    <!-- ==================================================
+         CUSTOMERS VIEW
+    =================================================== -->
+    <section id="view-customers" class="view">
+      <div class="page-header">
+        <div>
+          <h1>Customers</h1>
+          <p>Saved customers show up in the Client Name dropdown and fill in Bill To for you.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" onclick="openCustomerModal()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Customer
+          </button>
+        </div>
+      </div>
+
+      <div class="history-filter-bar">
+        <div class="filter-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="customerSearch" placeholder="Search by name, company, email or phone" oninput="renderCustomersView()" />
+        </div>
+      </div>
+
+      <div class="history-container" id="customersContainer">
+        <!-- injected by JS -->
+      </div>
+    </section><!-- /view-customers -->
+
+
+    <!-- ══════════════════════════════════════════════════
+         SETTINGS VIEW
+    ═══════════════════════════════════════════════════ -->
+    <section id="view-settings" class="view">
+      <div class="page-header">
+        <div>
+          <h1>Settings</h1>
+          <p>Configure your business profile, invoice defaults, and appearance.</p>
+        </div>
+      </div>
+
+      <div class="settings-layout">
+
+        <!-- Business Profile -->
+        <div class="settings-card">
+          <details open>
+            <summary>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              Business Profile
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="settings-body">
+              <div class="logo-upload-area">
+                <div class="logo-preview">
+                  <img id="settingsLogoPreview" src="" alt="Logo" style="display:none" />
+                  <svg id="settingsLogoIcon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </div>
+                <div>
+                  <label class="btn btn-secondary btn-sm" for="logoUpload" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload Logo
+                  </label>
+                  <input type="file" id="logoUpload" accept="image/*" style="display:none" onchange="handleLogoUpload(event)" />
+                  <button class="btn btn-danger btn-sm" style="margin-left:8px" onclick="removeLogo()">Remove</button>
+                  <p style="font-size:11px;color:var(--text-secondary);margin-top:6px">PNG, JPG, SVG — max 2 MB</p>
+                </div>
+              </div>
+
+              <div class="settings-field full">
+                <label>Business Name</label>
+                <input type="text" id="set_bizName" placeholder="Your Business Name" />
+              </div>
+              <div class="settings-field full">
+                <label>Address</label>
+                <input type="text" id="set_bizAddress" placeholder="123 Mango Lane" />
+              </div>
+              <div class="settings-field">
+                <label>City / State / ZIP</label>
+                <input type="text" id="set_bizCityStateZip" placeholder="Miami, FL 33101" />
+              </div>
+              <div class="settings-field">
+                <label>Phone</label>
+                <input type="tel" id="set_bizPhone" placeholder="(305) 555-0100" />
+              </div>
+              <div class="settings-field">
+                <label>Email</label>
+                <input type="email" id="set_bizEmail" placeholder="hello@example.com" />
+              </div>
+              <div class="settings-field">
+                <label>Website</label>
+                <input type="url" id="set_bizWebsite" placeholder="www.example.com" />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Invoice Defaults -->
+        <div class="settings-card">
+          <details open>
+            <summary>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Invoice Defaults
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="settings-body">
+              <div class="settings-field">
+                <label>Invoice Number Prefix</label>
+                <input type="text" id="set_invPrefix" placeholder="INV-" />
+              </div>
+              <div class="settings-field">
+                <label>Starting Invoice Number</label>
+                <input type="number" id="set_invStart" min="1" placeholder="1" />
+              </div>
+              <div class="settings-field">
+                <label>Due Date Offset (days)</label>
+                <input type="number" id="set_dueDays" min="0" placeholder="30" />
+              </div>
+              <div class="settings-field">
+                <label>Default Tax Rate (%)</label>
+                <input type="number" id="set_taxRate" min="0" max="100" step="0.1" placeholder="0" />
+              </div>
+              <div class="settings-field full">
+                <label>Default Notes</label>
+                <textarea id="set_notes" rows="3" placeholder="Thank you for your business!"></textarea>
+              </div>
+              <div class="settings-field full">
+                <label>Default Payment Terms</label>
+                <textarea id="set_terms" rows="3" placeholder="Net 30 — Payment due within 30 days."></textarea>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <label>Enable Discount Field</label>
+                  <span>Show discount row on invoices</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set_enableDiscount" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="toggle-row" id="discountTypeToggleRow">
+                <div>
+                  <label>Discount Type Default</label>
+                  <span>% = percentage, $ = flat amount</span>
+                </div>
+                <select id="set_discountType" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg-app)">
+                  <option value="percent">% Percentage</option>
+                  <option value="flat">$ Flat Amount</option>
+                </select>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <label>Enable Shipping/Delivery Field</label>
+                  <span>Show shipping row on invoices</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set_enableShipping" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <label>Enable Payment Terms</label>
+                  <span>Show Net 30 / payment terms on invoices</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set_enableTerms" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <label>Track Material Costs</label>
+                  <span>Add material cost column to line items for profit tracking</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set_enableMaterialCost" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Appearance -->
+        <div class="settings-card">
+          <details open>
+            <summary>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 6v6l4 2"/></svg>
+              Appearance
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="settings-body">
+              <div class="settings-field">
+                <label>Accent Color</label>
+                <input type="color" id="set_accentColor" value="#d4567a" oninput="applyAccentColor(this.value)" />
+              </div>
+              <div class="settings-field">
+                <label>Font Family</label>
+                <select id="set_fontFamily" onchange="applyFont(this.value)">
+                  <option value="'Inter', 'Segoe UI', sans-serif">Inter (Default)</option>
+                  <option value="'Poppins', sans-serif">Poppins</option>
+                  <option value="'DM Sans', sans-serif">DM Sans</option>
+                  <option value="'Nunito', sans-serif">Nunito</option>
+                </select>
+              </div>
+              <div class="settings-field">
+                <label>Date Format</label>
+                <select id="set_dateFormat">
+                  <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                  <option value="Month DD, YYYY">Month DD, YYYY</option>
+                </select>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Data Management -->
+        <div class="settings-card">
+          <details>
+            <summary>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              Data Management
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="settings-body">
+              <div class="settings-field full">
+                <label>Your data file</label>
+                <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 8px">
+                  Everything — invoices, customers, settings and your logo — lives in one
+                  <strong>.xlsx</strong> workbook on your own computer. Nothing is uploaded anywhere.
+                  Keep it in a folder you back up; open it on any machine to carry your data with you.
+                </p>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px">
+                  <button class="btn btn-secondary btn-sm" onclick="openDataFile()">Open Data File</button>
+                  <button class="btn btn-secondary btn-sm" onclick="newDataFile()">New Data File</button>
+                  <button class="btn btn-secondary btn-sm" onclick="saveDataFileAs()">Save A Copy</button>
+                </div>
+              </div>
+              <div class="settings-field full">
+                <label>Export All Data (Backup)</label>
+                <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+                  <button class="btn btn-secondary btn-sm" onclick="exportAllData()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export JSON Backup
+                  </button>
+                  <label class="btn btn-secondary btn-sm" for="importData" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Import Backup
+                  </label>
+                  <input type="file" id="importData" accept=".json" style="display:none" onchange="importAllData(event)" />
+                </div>
+                <p style="font-size:11px;color:var(--text-secondary);margin-top:6px">A plain-text copy of everything, for archiving. You can open a .json backup with the Open button too.</p>
+              </div>
+              <div class="settings-field full">
+                <label style="color:#b91c1c">Danger Zone</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+                  <button class="btn btn-danger btn-sm" onclick="clearAllInvoices()">Delete All Invoices</button>
+                  <button class="btn btn-danger btn-sm" onclick="resetSettings()">Reset Settings</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Settings Actions -->
+        <div class="settings-actions">
+          <button class="btn btn-primary" onclick="saveSettings()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Settings
+          </button>
+          <button class="btn btn-danger" onclick="resetSettings()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+            Reset to Defaults
+          </button>
+        </div>
+
+      </div><!-- /settings-layout -->
+    </section><!-- /view-settings -->
+
+  </main>
+</div><!-- /app-shell -->
+
+
+
+<!-- ══════════════════════════════════════════════════
+     PREVIEW MODAL
+═══════════════════════════════════════════════════ -->
+<div id="previewModal" class="modal-overlay" onclick="closePreviewOnBg(event)">
+  <div class="modal-box">
+    <div class="modal-toolbar">
+      <h3>Invoice Preview</h3>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="downloadPDF()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </button>
+        <button class="modal-close" onclick="closePreview()">×</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="previewContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================
+     CUSTOMER EDIT MODAL
+=================================================== -->
+<div id="customerModal" class="modal-overlay confirm-overlay" onclick="closeCustomerModalOnBg(event)">
+  <div class="modal-box customer-modal-box" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+    <div class="modal-toolbar">
+      <h3 id="customerModalTitle">Add Customer</h3>
+      <button type="button" class="modal-close" onclick="closeCustomerModal()" aria-label="Close">&times;</button>
+    </div>
+    <form class="customer-modal-body" onsubmit="event.preventDefault();saveCustomerModal()">
+      <div class="bill-to-grid">
+        <div class="field-group">
+          <label for="cm_name">Client Name *</label>
+          <input type="text" id="cm_name" placeholder="Jane Smith" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label for="cm_company">Company (optional)</label>
+          <input type="text" id="cm_company" placeholder="Smith Co." autocomplete="off" />
+        </div>
+        <div class="field-group full">
+          <label for="cm_address">Address</label>
+          <input type="text" id="cm_address" placeholder="123 Main St, City, State ZIP" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label for="cm_email">Email</label>
+          <input type="email" id="cm_email" placeholder="jane@example.com" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label for="cm_phone">Phone</label>
+          <input type="tel" id="cm_phone" placeholder="(555) 000-0000" autocomplete="off" />
+        </div>
+      </div>
+      <p class="customer-modal-note" id="customerModalNote"></p>
+      <div class="customer-modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeCustomerModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Customer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     CONFIRM MODAL
+═══════════════════════════════════════════════════ -->
+<div id="confirmModal" class="modal-overlay confirm-overlay" onclick="closeConfirmOnBg(event)">
+  <div class="confirm-box">
+    <div class="confirm-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmMessage">This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="storage.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Data files — never commit invoices or customer records
+*.xlsx
+*.xls
+*.csv
+ivoice-backup-*.json
+
+node_modules/
+dist/
+.claude/
+.DS_Store
+Thumbs.db
