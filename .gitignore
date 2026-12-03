@@ -6,6 +6,5 @@ ivoice-backup-*.json
 
 node_modules/
 dist/
-.claude/
 .DS_Store
 Thumbs.db
