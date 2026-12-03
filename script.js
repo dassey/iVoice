@@ -289,11 +289,11 @@ function addItemRow(desc='',qty=1,price=0,matCost=0){
   const tr=document.createElement('tr');
   tr.dataset.rowId=id;
   tr.innerHTML=`
-    <td class="col-desc"><input type="text" value="${esc(desc)}" placeholder="Item description" oninput="recalculate()" /></td>
-    <td class="col-qty"><input type="number" value="${qty}" min="0" step="1" oninput="recalcTotalsRow(this)" /></td>
-    <td class="col-price"><input type="number" value="${price}" min="0" step="0.01" oninput="recalcTotalsRow(this)" /></td>
-    <td class="col-matcost" data-matcost style="display:${showMat?'':'none'}"><input type="number" value="${matCost}" min="0" step="0.01" placeholder="0.00" oninput="recalculate()" /></td>
-    <td class="col-total" data-row="${id}">$${fmt(total)}</td>
+    <td class="col-desc" data-label="Description"><input type="text" value="${esc(desc)}" placeholder="Item description" oninput="recalculate()" /></td>
+    <td class="col-qty" data-label="Qty"><input type="number" value="${qty}" min="0" step="1" inputmode="decimal" oninput="recalcTotalsRow(this)" /></td>
+    <td class="col-price" data-label="Price"><input type="number" value="${price}" min="0" step="0.01" inputmode="decimal" oninput="recalcTotalsRow(this)" /></td>
+    <td class="col-matcost" data-label="Material" data-matcost style="display:${showMat?'':'none'}"><input type="number" value="${matCost}" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="recalculate()" /></td>
+    <td class="col-total" data-label="Line total" data-row="${id}">$${fmt(total)}</td>
     <td class="col-action">
       <button class="btn btn-icon btn-danger" title="Remove row" onclick="removeRow(this)">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -654,14 +654,14 @@ function renderHistoryView(){
   const statusBadge=s=>`<span class="badge badge-${(s||'draft').toLowerCase()}">${s||'Draft'}</span>`;
   const rows=filtered.map(inv=>`
     <tr>
-      <td><strong>${esc(inv.invNum)}</strong></td>
-      <td>${formatDisplay(inv.invDate)}</td>
-      <td>${formatDisplay(inv.dueDate)}</td>
-      <td>${esc(inv.clientName)||'<em style="color:#9ca3af"></em>'}</td>
-      <td style="font-weight:600">$${fmt(inv.total)}</td>
-      <td>${inv.totalMaterials?'$'+fmt(inv.totalMaterials):''}</td>
-      <td>${inv.grossProfit!=null&&inv.totalMaterials?'$'+fmt(inv.grossProfit):''}</td>
-      <td>
+      <td data-label="Invoice"><strong>${esc(inv.invNum)}</strong></td>
+      <td data-label="Date">${formatDisplay(inv.invDate)}</td>
+      <td data-label="Due">${formatDisplay(inv.dueDate)}</td>
+      <td data-label="Client">${esc(inv.clientName)||'<em style="color:#9ca3af"></em>'}</td>
+      <td data-label="Total" style="font-weight:600">$${fmt(inv.total)}</td>
+      <td data-label="Materials">${inv.totalMaterials?'$'+fmt(inv.totalMaterials):''}</td>
+      <td data-label="Profit">${inv.grossProfit!=null&&inv.totalMaterials?'$'+fmt(inv.grossProfit):''}</td>
+      <td data-label="Status">
         <button class="badge badge-${safeStatus(inv.status).toLowerCase()} badge-btn" onclick="cycleStatus('${safeId(inv.id)}')" title="Click to cycle status">${esc(safeStatus(inv.status))}</button>
       </td>
       <td class="hist-actions">
@@ -788,11 +788,11 @@ function renderAccountingView(){
     else{
       rtEl.innerHTML=`<table class="history-table"><thead><tr><th>Invoice #</th><th>Date</th><th>Client</th><th>Total</th><th>Status</th></tr></thead><tbody>
         ${recent.map(inv=>`<tr>
-          <td><strong>${esc(inv.invNum)}</strong></td>
-          <td>${formatDisplay(inv.invDate)}</td>
-          <td>${esc(inv.clientName)||''}</td>
-          <td>$${fmt(inv.total)}</td>
-          <td><span class="badge badge-${safeStatus(inv.status).toLowerCase()}">${esc(safeStatus(inv.status))}</span></td>
+          <td data-label="Invoice"><strong>${esc(inv.invNum)}</strong></td>
+          <td data-label="Date">${formatDisplay(inv.invDate)}</td>
+          <td data-label="Client">${esc(inv.clientName)||''}</td>
+          <td data-label="Total">$${fmt(inv.total)}</td>
+          <td data-label="Status"><span class="badge badge-${safeStatus(inv.status).toLowerCase()}">${esc(safeStatus(inv.status))}</span></td>
         </tr>`).join('')}
       </tbody></table>`;
     }
@@ -1329,10 +1329,10 @@ function renderCustomersView(){
   const rows=list.map(c=>{
     const count=customerInvoiceCount(c);
     return `<tr>
-      <td><span class="cust-name">${esc(c.name)}</span>${c.company?`<span class="cust-sub">${esc(c.company)}</span>`:''}</td>
-      <td>${c.email?esc(c.email):'<span class="cust-muted">–</span>'}${c.phone?`<span class="cust-sub">${esc(c.phone)}</span>`:''}</td>
-      <td>${c.address?esc(c.address):'<span class="cust-muted">–</span>'}</td>
-      <td>${count}</td>
+      <td data-label="Customer"><span class="cust-name">${esc(c.name)}</span>${c.company?`<span class="cust-sub">${esc(c.company)}</span>`:''}</td>
+      <td data-label="Contact">${c.email?esc(c.email):'<span class="cust-muted">–</span>'}${c.phone?`<span class="cust-sub">${esc(c.phone)}</span>`:''}</td>
+      <td data-label="Address">${c.address?esc(c.address):'<span class="cust-muted">–</span>'}</td>
+      <td data-label="Invoices">${count}</td>
       <td class="hist-actions">
         <button class="btn btn-secondary btn-sm" onclick="openCustomerModal('${safeId(c.id)}')" title="Edit customer">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>

@@ -1346,3 +1346,312 @@ table.items-table td.col-action { text-align: center; }
 .cust-name { font-weight: 600; color: var(--text-primary); }
 .cust-sub { display: block; font-size: 12px; color: var(--text-secondary); }
 .cust-muted { color: #9ca3af; }
+
+
+/* ═════════════════════════════════════════════════════════════
+   Phone layout
+   The app is used mostly on a phone, so below 760px it stops
+   being a scaled-down desktop: navigation moves to a bottom tab
+   bar, data tables become stacked cards, and nothing is allowed
+   to push the page sideways.
+   The second condition catches a phone held sideways (short and
+   landscape, but not a short desktop window).
+   ═════════════════════════════════════════════════════════════ */
+@media (max-width: 760px),
+       (max-width: 1000px) and (max-height: 520px) and (orientation: landscape) {
+
+  /* Grid and flex children default to min-width:auto, which lets a wide
+     table shove the whole page sideways. This is the fix for the panning. */
+  .app-shell, .main-content, .view, .page-header, .invoice-layout,
+  .invoice-main, .invoice-sidebar, .invoice-sidebar > *, .card, .card-body,
+  .settings-layout, .settings-card, .history-layout, .table-wrap,
+  .file-bar, .file-info, .file-meta { min-width: 0; }
+
+  html, body { overflow-x: hidden; }
+
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 100dvh;
+  }
+
+  /* ── Navigation: bottom tab bar ───────────────────────────── */
+  .sidebar {
+    position: fixed;
+    top: auto; left: 0; right: 0; bottom: 0;
+    height: auto;
+    flex-direction: row;
+    overflow: visible;
+    z-index: 60;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border-top: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 -2px 12px rgba(0,0,0,.18);
+  }
+  .sidebar-brand, .sidebar-footer, .nav-divider { display: none; }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    padding: 0;
+    gap: 0;
+  }
+
+  .nav-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    margin: 0;
+    padding: 7px 2px 6px;
+    border-radius: 0;
+    min-height: 56px;
+    position: relative;
+    font-size: 0;            /* hides the long desktop label */
+  }
+  .nav-btn svg { width: 21px; height: 21px; flex: none; }
+  .nav-btn::after {
+    content: attr(data-short);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1;
+  }
+  .nav-btn.active::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    width: 28px; height: 3px;
+    margin-left: -14px;
+    border-radius: 0 0 3px 3px;
+    background: currentColor;
+  }
+  .nav-badge {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    margin: 0 0 0 6px;
+    font-size: 9px;
+    line-height: 15px;
+    padding: 0 4px;
+    min-width: 15px;
+    height: 15px;
+  }
+
+  /* room for the tab bar, so nothing hides behind it */
+  .main-content {
+    grid-column: 1;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  /* ── Data file bar ────────────────────────────────────────── */
+  .file-bar {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 8px;
+    padding: 8px 12px;
+    flex-wrap: nowrap;
+  }
+  .file-info { flex: 1 1 auto; gap: 8px; overflow: hidden; }
+  .file-name { max-width: none; font-size: 12.5px; }
+  .file-state { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-actions { flex: 0 0 auto; gap: 6px; }
+  .file-actions .btn { padding: 7px 9px; min-height: 36px; }
+  .file-actions .btn svg { margin: 0; }
+  /* icons only — the status line already says what state the file is in */
+  .file-actions .btn { font-size: 0; gap: 0; }
+  .file-actions #fileReopenBtn { font-size: 12px; padding: 7px 10px; }
+
+  /* ── Page chrome ──────────────────────────────────────────── */
+  .page-header {
+    padding: 14px 16px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .page-header h1 { font-size: 19px; }
+  .page-header p { font-size: 12px; }
+  .header-actions { width: 100%; gap: 8px; }
+  .header-actions .btn { flex: 1 1 auto; justify-content: center; }
+
+  .actions-bar { padding: 12px; gap: 8px; }
+  .actions-bar .btn { flex: 1 1 calc(50% - 4px); justify-content: center; min-height: 44px; }
+
+  .invoice-layout, .settings-layout, .history-layout { padding: 12px; gap: 14px; }
+  .invoice-sidebar { flex-direction: column; }
+  .invoice-sidebar > * { flex: 1 1 auto; }
+
+  /* ── Comfortable touch targets, and no iOS zoom-on-focus ──── */
+  /* iOS zooms the whole page when a focused field is under 16px, and a
+     zoomed page can then be panned sideways. !important is deliberate:
+     several fields set their own smaller size by id or class, and this is
+     a platform constraint rather than a style choice. */
+  input, select, textarea { font-size: 16px !important; }
+  .btn { min-height: 42px; }
+  .btn-sm { min-height: 38px; }
+  .btn-icon { min-height: 38px; min-width: 38px; }
+
+  /* ── Invoice header card ──────────────────────────────────── */
+  .invoice-header-card .card-body { grid-template-columns: 1fr; gap: 14px; }
+  .invoice-meta { grid-column: 1; align-items: stretch; }
+  .meta-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; }
+  .inv-status-wrap { align-items: stretch; }
+
+  /* ── Tables become cards ──────────────────────────────────── */
+  .table-wrap { overflow: visible; }
+
+  .history-table { display: block; font-size: 13.5px; }
+  .history-table thead { display: none; }
+  .history-table tbody { display: block; }
+  .history-table tr {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .history-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    width: auto;
+    border: none;
+    padding: 4px 0;
+    text-align: right;
+  }
+  .history-table td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary);
+    text-align: left;
+  }
+  /* an empty cell (no materials, no profit) would show a stray label */
+  .history-table td:empty { display: none; }
+  /* A long value (email, address) drops to its own line under the label
+     instead of being hyphen-less broken mid-word. */
+  .history-table td { flex-wrap: wrap; overflow-wrap: break-word; }
+  .history-table td .cust-sub { display: block; }
+
+  .history-table td.hist-actions {
+    justify-content: stretch;
+    gap: 8px;
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .history-table td.hist-actions::before { display: none; }
+  .history-table td.hist-actions { flex-wrap: wrap; }
+  /* let a long label ("Use on Invoice") wrap to its own row instead of
+     being cut off inside the button */
+  .history-table td.hist-actions .btn {
+    flex: 1 1 auto;
+    min-width: max-content;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .history-filters { flex-direction: column; align-items: stretch; gap: 8px; }
+  .history-filters > * { width: 100%; }
+
+  /* ── Line items become cards you can actually tap ─────────── */
+  .items-table { display: block; }
+  .items-table thead { display: none; }
+  .items-table tbody { display: block; }
+  .items-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 44px 12px 12px;
+    margin-bottom: 10px;
+  }
+  .items-table tr.empty-row { display: block; padding: 14px 12px; text-align: center; }
+  .items-table td { display: block; border: none; padding: 0; width: auto; }
+  .items-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary);
+    margin-bottom: 3px;
+  }
+  .items-table tr.empty-row td::before { display: none; }
+  .items-table td input { width: 100%; }
+  .items-table td.col-desc { grid-column: 1 / -1; }
+  .items-table td.col-total {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .items-table td.col-action {
+    position: absolute;
+    top: 10px; right: 10px;
+    padding: 0;
+  }
+  .items-table td.col-action::before { display: none; }
+
+  .totals-table { font-size: 14px; }
+
+  /* Accounting figures must not be clipped by their tile */
+  .stat-value { font-size: 19px; letter-spacing: -.01em; }
+  .stat-card { min-width: 0; }
+
+  /* The toggle keeps its full size; the label beside it wraps instead */
+  .toggle-row { gap: 12px; flex-wrap: wrap; }
+  .toggle-row > div, .toggle-row > label:first-child { flex: 1 1 180px; min-width: 0; }
+  .switch { flex: none; width: 44px; }
+
+  /* ── Modals fill the screen ───────────────────────────────── */
+  .modal-overlay { align-items: stretch; padding: 0; }
+  .modal-box {
+    max-width: none;
+    width: 100%;
+    border-radius: 0;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-toolbar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .modal-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .invoice-paper { padding: 18px 14px; font-size: 12.5px; }
+  .preview-items { font-size: 11.5px; }
+
+  /* ── Settings ─────────────────────────────────────────────── */
+  /* minmax(0,1fr) stops a wide field from widening the whole column,
+     which was pushing the Data Management card past the screen */
+  .settings-body { grid-template-columns: minmax(0, 1fr); }
+  .settings-field, .settings-field > *, .settings-field .btn { min-width: 0; max-width: 100%; }
+  .settings-field > div { flex-wrap: wrap; }
+  .settings-actions { flex-direction: column; }
+  .settings-actions .btn { width: 100%; justify-content: center; }
+
+  /* ── Toasts clear the tab bar ─────────────────────────────── */
+  .toast-container {
+    left: 12px; right: 12px;
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    align-items: stretch;
+  }
+  .toast { width: auto; }
+}
+
+/* Very narrow phones (320px) */
+@media (max-width: 360px) {
+  .nav-btn::after { font-size: 9px; }
+  .acct-stats { grid-template-columns: 1fr; }
+  .stat-value { font-size: 21px; }
+  .items-table tr { grid-template-columns: 1fr; }
+  .meta-row { grid-template-columns: 80px 1fr; }
+  .actions-bar .btn { flex: 1 1 100%; }
+}
